@@ -149,16 +149,19 @@ router.post('/admins', async (req, res) => {
 });
 
 // PATCH /api/super/admins/:id/status: activate / deactivate (toggle)
+// PATCH /api/super/admins/:id/status: set active / deactivated explicitly
 router.patch('/admins/:id/status', async (req, res) => {
   try {
-    const admin = await Admin.findOne({
-      _id: req.params.id,
-      role: { $ne: 'superadmin' },
-    });
-    if (!admin) return res.status(404).json({ message: 'Admin not found.' });
+    if (typeof req.body.isActive !== 'boolean') {
+      return res.status(400).json({ message: 'isActive (true or false) is required.' });
+    }
 
-    admin.isActive = admin.isActive === false; // false -> true, otherwise -> false
-    await admin.save();
+    const admin = await Admin.findOneAndUpdate(
+      { _id: req.params.id, role: { $ne: 'superadmin' } },
+      { $set: { isActive: req.body.isActive } },
+      { new: true }
+    );
+    if (!admin) return res.status(404).json({ message: 'Admin not found.' });
 
     res.json({ _id: admin._id, isActive: admin.isActive });
   } catch (err) {
