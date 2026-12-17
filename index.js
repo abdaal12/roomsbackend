@@ -17,7 +17,7 @@ app.use(cors({
     'http://localhost:3001',          // superadmin site (local)
     'https://nivas24.online',
     'https://www.nivas24.online',
-    'https://super.nivas24.online',   // superadmin site (live)
+    'https://nivas-alpha.vercel.app/',   // superadmin site (live)
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
