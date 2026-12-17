@@ -257,13 +257,19 @@ router.get('/properties', async (req, res) => {
 });
 
 // PATCH /api/super/properties/:id/availability: hide / show (toggle)
+// PATCH /api/super/properties/:id/availability: set live / hidden explicitly
 router.patch('/properties/:id/availability', async (req, res) => {
   try {
-    const property = await Property.findById(req.params.id);
-    if (!property) return res.status(404).json({ message: 'Property not found.' });
+    if (typeof req.body.isAvailable !== 'boolean') {
+      return res.status(400).json({ message: 'isAvailable (true or false) is required.' });
+    }
 
-    property.isAvailable = !property.isAvailable;
-    await property.save();
+    const property = await Property.findByIdAndUpdate(
+      req.params.id,
+      { $set: { isAvailable: req.body.isAvailable } },
+      { new: true }
+    );
+    if (!property) return res.status(404).json({ message: 'Property not found.' });
 
     res.json({ _id: property._id, isAvailable: property.isAvailable });
   } catch (err) {
