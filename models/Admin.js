@@ -19,20 +19,27 @@ const adminSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: 6,
-      select: false, // never returned in queries
+      select: false,
+    },
+    role: {
+      type: String,
+      enum: ['admin', 'superadmin'],
+      default: 'admin',
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   { timestamps: true }
 );
 
-// Hash password before saving
 adminSchema.pre('save', async function (next) {
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
   next();
 });
 
-// Compare password
 adminSchema.methods.comparePassword = function (plain) {
   return bcrypt.compare(plain, this.password);
 };

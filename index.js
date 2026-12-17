@@ -7,25 +7,24 @@ const authRoutes     = require('./routes/auth');
 const propertyRoutes = require('./routes/properties');
 const leadRoutes     = require('./routes/leads');
 const reportRoutes   = require('./routes/reports');
-
+const superRoutes    = require('./routes/super');
 
 const app = express();
 
-// CORS — allow your Vercel frontend
 app.use(cors({
   origin: [
-    'https://www.nivas24.online',
     'http://localhost:3000',
-    'https://rooms-amber-xi.vercel.app',
+    'http://localhost:3001',          // superadmin site (local)
+    'https://nivas24.online',
+    'https://www.nivas24.online',
+    'https://super.nivas24.online',   // superadmin site (live)
   ],
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
 
-// Handle preflight requests
 app.options('*', cors());
-
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -33,7 +32,7 @@ app.use('/api/auth',       authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/leads',      leadRoutes);
 app.use('/api/reports',    reportRoutes);
-
+app.use('/api/super',      superRoutes);
 
 app.get('/api/health', (req, res) => res.json({ status: 'OK' }));
 

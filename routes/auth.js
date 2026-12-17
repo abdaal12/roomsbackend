@@ -7,10 +7,9 @@ const { protect } = require('../middleware/auth');
 const signToken = (id) =>
   jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
 
-// POST /api/auth/register
+// POST /api/auth/register (closed unless you switch it on in Render env variables)
 router.post('/register', async (req, res) => {
   try {
-    // Signup is closed unless you switch it on in Render env variables
     if (process.env.ALLOW_ADMIN_SIGNUP !== 'true') {
       return res.status(403).json({ message: 'Admin registration is closed.' });
     }
@@ -56,9 +55,19 @@ router.post('/login', async (req, res) => {
         .json({ message: 'Email and password are required.' });
     }
 
-    const admin = await Admin.findOne({ email }).select('+password');
+    const admin = await Admin.findOne({
+      email: String(email).toLowerCase().trim(),
+    }).select('+password');
+
     if (!admin || !(await admin.comparePassword(password))) {
       return res.status(401).json({ message: 'Incorrect email or password.' });
+    }
+
+    // Deactivated accounts cannot log in
+    if (admin.isActive === false) {
+      return res
+        .status(403)
+        .json({ message: 'This account has been deactivated. Please contact support.' });
     }
 
     const token = signToken(admin._id);
